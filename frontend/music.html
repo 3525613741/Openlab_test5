@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歌曲管理 - BanG Dream!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .management-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .form-section, .list-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .songs-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .song-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #764ba2;
+        }
+        
+        .song-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .song-title {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .song-band {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+        
+        .song-author {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .song-lyrics {
+            color: #777;
+            line-height: 1.4;
+            max-height: 60px;
+            overflow: hidden;
+        }
+        
+        .song-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .search-section {
+            margin-bottom: 20px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-group {
+            flex: 1;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .page-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-btn">← 返回首页</a>
+        
+        <header>
+            <h1>🎵 歌曲管理系统</h1>
+            <p>管理所有乐队的歌曲信息</p>
+        </header>
+        
+        <div id="message"></div>
+        
+        <div class="management-section">
+            <div class="form-section">
+                <h2 class="section-title">添加/编辑歌曲</h2>
+                <form id="songForm">
+                    <input type="hidden" id="songId">
+                    
+                    <div class="form-group">
+                        <label for="title">歌曲名称 *</label>
+                        <input type="text" id="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="author">作者</label>
+                        <input type="text" id="author" placeholder="多个作者用逗号分隔">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="band">所属乐队 *</label>
+                        <select id="band" required>
+                            <option value="">请选择乐队</option>
+                            <option value="Ave Mujica">Ave Mujica</option>
+                            <option value="MyGO!!!!!">MyGO!!!!!</option>
+                            <!-- 可以动态添加更多乐队 -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="lyrics">歌词</label>
+                        <textarea id="lyrics" placeholder="请输入歌词内容..."></textarea>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">保存歌曲</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="list-section">
+                <h2 class="section-title">歌曲列表</h2>
+                
+                <div class="search-section">
+                    <div class="search-form">
+                        <input type="text" id="searchInput" placeholder="搜索歌曲名称...">
+                        <button class="btn btn-primary" onclick="searchSongs()">搜索</button>
+                    </div>
+                    
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <label for="bandFilter">按乐队筛选</label>
+                            <select id="bandFilter" onchange="filterSongs()">
+                                <option value="">所有乐队</option>
+                                <option value="Ave Mujica">Ave Mujica</option>
+                                <option value="MyGO!!!!!">MyGO!!!!!</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="songs-list" id="songsList">
+                    <!-- 歌曲列表将通过JavaScript动态生成 -->
+                </div>
+                
+                <div class="pagination" id="pagination">
+                    <!-- 分页控件将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const pageSize = 5;
+        let currentFilter = {
+            band: '',
+            title: ''
+        };
+
+        // 页面加载时获取歌曲列表和乐队信息
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchBands();
+            fetchSongs();
+            setupForm();
+        });
+
+        // 设置表单提交事件
+        function setupForm() {
+            document.getElementById('songForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveSong();
+            });
+        }
+
+        // 获取乐队列表
+        async function fetchBands() {
+            try {
+                const response = await fetch('http://localhost:8000/api/bands');
+                const bands = await response.json();
+                populateBandSelects(bands);
+            } catch (error) {
+                console.error('获取乐队列表失败:', error);
+            }
+        }
+
+        // 填充乐队选择框
+        function populateBandSelects(bands) {
+            const bandSelect = document.getElementById('band');
+            const bandFilter = document.getElementById('bandFilter');
+            
+            // 清空现有选项（保留第一个选项）
+            bandSelect.innerHTML = '<option value="">请选择乐队</option>';
+            bandFilter.innerHTML = '<option value="">所有乐队</option>';
+            
+            bands.forEach(band => {
+                const option1 = new Option(band.name, band.name);
+                const option2 = new Option(band.name, band.name);
+                bandSelect.add(option1);
+                bandFilter.add(option2);
+            });
+        }
+
+        // 获取歌曲列表
+        async function fetchSongs(page = 1) {
+            currentPage = page;
+            try {
+                let url = `http://localhost:8000/api/songs?page_index=${page}&page_size=${pageSize}`;
+                
+                if (currentFilter.band) {
+                    url += `&band=${encodeURIComponent(currentFilter.band)}`;
+                }
+                if (currentFilter.title) {
+                    url += `&title=${encodeURIComponent(currentFilter.title)}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                displaySongs(data.songs || data);
+                setupPagination(data.total || data.length);
+            } catch (error) {
+                console.error('获取歌曲列表失败:', error);
+                showMessage('获取歌曲列表失败', 'error');
+            }
+        }
+
+        // 显示歌曲列表
+        function displaySongs(songs) {
+            const container = document.getElementById('songsList');
+            
+            if (!songs || songs.length === 0) {
+                container.innerHTML = '<div class="message">暂无歌曲数据</div>';
+                return;
+            }
+
+            container.innerHTML = songs.map(song => `
+                <div class="song-item">
+                    <div class="song-header">
+                        <div class="song-title">${song.title}</div>
+                        <div class="song-band">${song.band}</div>
+                    </div>
+                    <div class="song-author">作者: ${song.author || '未知'}</div>
+                    <div class="song-lyrics">${song.lyrics ? song.lyrics.substring(0, 100) + '...' : '暂无歌词'}</div>
+                    <div class="song-actions">
+                        <button class="action-btn btn-primary" onclick="editSong(${song.id})">编辑</button>
+                        <button class="action-btn btn-danger" onclick="deleteSong(${song.id})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 设置分页
+        function setupPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            const pagination = document.getElementById('pagination');
+            
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+            
+            let paginationHTML = '';
+            
+            // 上一页按钮
+            if (currentPage > 1) {
+                paginationHTML += `<button class="page-btn" onclick="fetchSongs(${currentPage - 1})">上一页</button>`;
+            }
+            
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === currentPage) {
+                    paginationHTML += `<button class="page-btn active">${i}</button>`;
+                } else {
+                    paginationHTML += `<button class="page-btn" onclick="fetchSongs(${i})">${i}</button>`;
+                }
+            }
+            
+            // 下一页按钮
+            if (currentPage < totalPages) {
+                paginationHTML += `<button class="page-btn" onclick="fetchSongs(${currentPage + 1})">下一页</button>`;
+            }
+            
+            pagination.innerHTML = paginationHTML;
+        }
+
+        // 保存歌曲（新增或更新）
+        async function saveSong() {
+            const songData = {
+                title: document.getElementById('title').value,
+                author: document.getElementById('author').value,
+                lyrics: document.getElementById('lyrics').value,
+                band: document.getElementById('band').value
+            };
+
+            const songId = document.getElementById('songId').value;
+
+            try {
+                let response;
+                if (songId) {
+                    // 更新歌曲
+                    response = await fetch(`http://localhost:8000/api/songs/${songId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(songData)
+                    });
+                } else {
+                    // 新增歌曲
+                    response = await fetch('http://localhost:8000/api/songs', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(songData)
+                    });
+                }
+
+                if (response.ok) {
+                    showMessage(`歌曲${songId ? '更新' : '添加'}成功`, 'success');
+                    resetForm();
+                    fetchSongs(currentPage);
+                } else {
+                    throw new Error('保存失败');
+                }
+            } catch (error) {
+                console.error('保存歌曲失败:', error);
+                showMessage('保存歌曲失败', 'error');
+            }
+        }
+
+        // 编辑歌曲
+        async function editSong(id) {
+            try {
+                const response = await fetch(`http://localhost:8000/api/songs/${id}`);
+                const song = await response.json();
+                
+                document.getElementById('songId').value = song.id;
+                document.getElementById('title').value = song.title || '';
+                document.getElementById('author').value = song.author || '';
+                document.getElementById('lyrics').value = song.lyrics || '';
+                document.getElementById('band').value = song.band || '';
+                
+                showMessage('正在编辑歌曲，请修改后保存', 'success');
+            } catch (error) {
+                console.error('获取歌曲详情失败:', error);
+                showMessage('获取歌曲详情失败', 'error');
+            }
+        }
+
+        // 删除歌曲
+        async function deleteSong(id) {
+            if (!confirm('确定要删除这首歌曲吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8000/api/songs/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    showMessage('歌曲删除成功', 'success');
+                    fetchSongs(currentPage);
+                } else {
+                    throw new Error('删除失败');
+                }
+            } catch (error) {
+                console.error('删除歌曲失败:', error);
+                showMessage('删除歌曲失败', 'error');
+            }
+        }
+
+        // 搜索歌曲
+        async function searchSongs() {
+            const query = document.getElementById('searchInput').value.trim();
+            currentFilter.title = query;
+            currentPage = 1;
+            fetchSongs(1);
+        }
+
+        // 筛选歌曲
+        async function filterSongs() {
+            const band = document.getElementById('bandFilter').value;
+            currentFilter.band = band;
+            currentPage = 1;
+            fetchSongs(1);
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('songForm').reset();
+            document.getElementById('songId').value = '';
+        }
+
+        // 显示消息
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
