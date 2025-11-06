@@ -148,8 +148,7 @@ class FileManager:
     # 歌曲相关操作
     def get_all_songs(self) -> List[Dict]:
         """获取所有歌曲"""
-        songs = self._read_songs()
-        return songs
+        return self._read_songs()
     
     def get_song_by_id(self, song_id: int) -> Optional[Dict]:
         """根据ID获取歌曲"""
@@ -162,13 +161,13 @@ class FileManager:
     def get_songs_by_band(self, band_name: str) -> List[Dict]:
         """根据乐队获取歌曲"""
         songs = self._read_songs()
-        return [s for s in songs if s.get("band") == band_name]
+        return [song for song in songs if song.get("band") == band_name]
     
     def search_songs_by_title(self, title: str) -> List[Dict]:
         """根据标题搜索歌曲"""
         songs = self._read_songs()
         title_lower = title.lower()
-        return [s for s in songs if title_lower in s.get("title", "").lower()]
+        return [song for song in songs if title_lower in song.get("title", "").lower()]
     
     def create_song(self, song_data: Dict) -> Dict:
         """创建新歌曲"""
@@ -177,7 +176,7 @@ class FileManager:
         if not band:
             raise ValueError("所属乐队不存在")
         songs = self._read_songs()
-        if any(s.get("title") == song_data.get("title") for s in songs):
+        if any(song.get("title") == song_data.get("title") for song in songs):
             raise ValueError("歌曲名称已存在")
         # 生成新ID和时间戳
         song_data["id"] = self._generate_song_id()
@@ -196,8 +195,8 @@ class FileManager:
                 # 验证乐队是否存在
                 band_name = song_data.get("band")
                 if band_name:
-                    all_bands = self._read_bands()
-                    if not any(b.get("name") == band_name for b in all_bands):
+                    bands = self._read_bands()
+                    if not any(band.get("name") == band_name for band in bands):
                         return None 
                 # 更新字段
                 for key in ["title", "author", "lyrics", "band"]:
@@ -213,7 +212,7 @@ class FileManager:
     def delete_song(self, song_id: int) -> bool:
         """删除歌曲"""
         songs = self._read_songs()
-        new_songs = [s for s in songs if s.get("id") != song_id]
+        new_songs = [song for song in songs if song.get("id") != song_id]
         if len(new_songs) == len(songs):
             return False
         self._write_songs(new_songs)

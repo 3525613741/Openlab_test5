@@ -13,10 +13,9 @@ def get_bands(name: Optional[str] = Query(None, description="乐队名称")):
     """获取乐队列表或根据名称查询特定乐队"""
     if name:
         band = file_manager.get_band_by_name(name)
-        if band:
-            return [band]
-        else:
+        if not band:
             raise HTTPException(status_code=404, detail="乐队不存在")
+        return [band]
     return file_manager.get_all_bands()
 
 @router.get("/songs", response_model=PaginatedResponse)
@@ -31,9 +30,9 @@ def get_songs(
 
     filtered_songs = all_songs
     if band:
-        filtered_songs = [s for s in filtered_songs if s.get("band") == band]
+        filtered_songs = [song for song in filtered_songs if song.get("band") == band]
     if title:
-        filtered_songs = [s for s in filtered_songs if title.lower() in s.get("title", "").lower()]
+        filtered_songs = [song for song in filtered_songs if title.lower() in song.get("title", "").lower()]
 
     total = len(filtered_songs)
 
@@ -78,6 +77,9 @@ def update_song(song_id: int = Path(..., ge=1, description="歌曲ID"), song: So
 @router.delete("/songs/{song_id}", status_code=204)
 def delete_song(song_id: int = Path(..., ge=1, description="歌曲ID")):
     """删除歌曲"""
-    deleted = file_manager.delete_song(song_id)
-    if not deleted:
+    success = file_manager.delete_song(song_id)
+    if not success:
         raise HTTPException(status_code=404, detail="歌曲不存在")
+    
+
+    

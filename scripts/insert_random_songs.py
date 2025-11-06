@@ -13,11 +13,11 @@ def insert_random_songs(n = 100):
     for i in range(n):
         title = f"测试歌曲_{i}"
         author = random.choice(["Doloris", "Anon", "Shizuku"])
-        lyrics = f"这是测试歌词{i}..."
+        lyrics = f"测试歌词_{i}..."
         band = random.choice(bands)
         cursor.execute("""
-            INSERT INFO songs (title, author, lyrics, band, created_at, update_at)
-            VALUES (?, ?, ?, ?, ?)""", (title, author, lyrics, band, datetime.now(), datetime.now()))
+            INSERT INTO songs (title, author, lyrics, band, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)""", (title, author, lyrics, band, datetime.now(), datetime.now()))
 
     conn.commit()
     conn.close()

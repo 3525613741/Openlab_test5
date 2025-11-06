@@ -69,7 +69,7 @@ def delete_song(song_id: int):
     if not success:
         raise HTTPException(status_code=404, detail="删除失败，歌曲不存在")
     
-@router.get("/songs", response_model=PaginatedResponse)
+@router.get("/songs/async", response_model=PaginatedResponse)
 async def async_get_songs(
     band: Optional[str] = Query(None),
     title: Optional[str] = Query(None),

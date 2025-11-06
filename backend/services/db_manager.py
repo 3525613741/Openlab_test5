@@ -129,7 +129,7 @@ class DatabaseManager:
                 query += " AND title LIKE ?"
                 params.append(f"%{title}%")
 
-            count_query = "SELECT COUNT(*) FROM (" + query + ")"
+            count_query = f"SELECT COUNT(*) FROM ({query})"
             cursor.execute(count_query, params)
             total = cursor.fetchone()[0]
 
@@ -214,6 +214,7 @@ class DatabaseManager:
     ) -> Tuple[List[Dict[str, Any]], int]:
         """异步获取歌曲列表"""
         async with aiosqlite.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
             query = "SELECT * FROM songs WHERE 1=1"
             params = []
 
@@ -224,7 +225,7 @@ class DatabaseManager:
                 query += " AND title LIKE ?"
                 params.append(f"%{title}%")
 
-            count_query = "SELECT COUNT(*) FROM (" + query + ")"
+            count_query = f"SELECT COUNT(*) FROM ({query})"
             async with conn.execute(count_query, params) as cursor:
                 total = (await cursor.fetchone())[0]
 
