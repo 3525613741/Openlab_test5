@@ -6,7 +6,7 @@ URL_SYNC = "http://localhost:8000/api/songs"
 URL_ASYNC = "http://localhost:8000/api/songs/async"
 
 async def fetch_async(url, page):
-    await asyncio.to_thread(requests.get(f"{url}?page_index={page}&page_size=5"))
+    await asyncio.to_thread(requests.get, f"{url}?page_index={page}&page_size=5")
 
 async def run_async_load(url, n=100):
     tasks = [fetch_async(url, i % 10 + 1) for i in range(n)]
